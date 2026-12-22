@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ローカルAI制御基盤 (Local AI Control Plane) | Architecture</title>
+<style>
+:root{--ink:#182d42;--muted:#52677a;--line:#cbd6df;--blue:#285da2;--blue-bg:#eef4fb;--teal:#087d91;--teal-bg:#e9f7f9;--sand:#fff3df;--ochre:#8b5210;--paper:#fff;--bg:#edf1f5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans CJK JP","Yu Gothic",Meiryo,sans-serif;color:var(--ink);line-height:1.65;font-size:15px}a{color:var(--blue)}.shell{max-width:1240px;margin:auto;padding:28px 24px 44px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px;font-size:12px;color:var(--muted)}.topbar strong{letter-spacing:.06em;color:var(--ink)}nav{display:flex;gap:16px;flex-wrap:wrap}nav a{text-decoration:none;font-weight:600}.panel{background:var(--paper);border:1px solid #d5dfe7;border-radius:18px;padding:32px 42px;margin:0 0 20px;box-shadow:0 8px 28px #182d4208}.hero{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;margin-bottom:20px}.kicker{font-size:12px;font-weight:700;color:var(--teal);letter-spacing:.08em}.tag{border:1px solid var(--line);border-radius:20px;color:var(--muted);font-size:12px;padding:6px 12px;white-space:nowrap}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,4vw,42px);line-height:1.25;margin:5px 0 3px;letter-spacing:-.03em}h1 span{display:block;color:var(--blue);font-size:.47em;letter-spacing:.015em;margin-top:5px}h2{font-size:26px;line-height:1.35;margin-bottom:6px}h2 small{font-size:13px;font-weight:500;color:var(--muted);margin-left:8px}h3{font-size:16px;line-height:1.4}.lede{font-size:15px;color:var(--muted);max-width:880px;margin:13px 0 0}.diagram{display:grid;gap:0;max-width:1040px;margin:auto}.band{border:1px solid var(--line);border-radius:12px;padding:13px 17px;background:#f8fafc}.bandhead{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0 0 9px}.bandhead strong{font-size:16px}.bandhead small{font-size:11px;color:var(--muted)}.en{font-size:11px;display:block;color:var(--muted);font-weight:500;line-height:1.45}.nodes{display:grid;gap:10px}.nodes.three{grid-template-columns:repeat(3,minmax(0,1fr))}.nodes.four{grid-template-columns:repeat(4,minmax(0,1fr))}.node{border-radius:8px;background:white;border:1px solid var(--line);padding:9px 12px;min-width:0}.node b{display:block;font-size:14px;line-height:1.35}.node p{font-size:12px;line-height:1.45;margin-top:5px;color:var(--muted)}.control{border:2px solid var(--teal);background:var(--teal-bg)}.control .node{border-color:#a7ccd3}.control .bandhead strong{color:#075365}.arrow{height:31px;display:flex;justify-content:center;align-items:center;gap:8px;color:var(--muted);font-size:11px;position:relative}.arrow::before{content:"";height:24px;width:1px;background:#7891a7}.arrow::after{content:"";border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid #7891a7;position:absolute;left:calc(50% - 4px);bottom:2px;display:none}.arrow span{font-weight:600}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.execution{background:var(--blue-bg);border-color:#b4c9e5}.data{background:#f4f6f8}.split .node{padding:8px 10px}.split .nodes{grid-template-columns:1fr 1fr}.split .bandhead{flex-wrap:wrap;margin-bottom:8px}.return{margin:12px 0 0;background:#f6f8fa;border:1px dashed #aabecd;border-radius:8px;padding:9px 12px;text-align:center;font-size:12px;color:var(--muted)}.return strong{color:var(--ink)}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:12px}.legend span:before{content:"";width:10px;height:10px;display:inline-block;border-radius:2px;margin-right:5px}.legend .l1:before{background:var(--teal)}.legend .l2:before{background:var(--blue)}.legend .l3:before{background:#738497}.sub{color:var(--muted);margin:0 0 20px}.matrix{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}.matrix th{text-align:left;background:#e9eff5;color:#28445d;font-size:12px;padding:10px 12px}.matrix td{border-bottom:1px solid #e0e7ed;padding:11px 12px;vertical-align:top;overflow-wrap:anywhere}.matrix td:first-child{font-weight:700}.matrix th:nth-child(1){width:30%}.matrix th:nth-child(2){width:49%}.matrix th:nth-child(3){width:21%}.state{white-space:normal;display:inline-block;font-size:11px;line-height:1.5;font-weight:700;border-radius:5px;padding:3px 7px}.base{background:var(--blue-bg);color:#204e86}.next{background:var(--sand);color:var(--ochre)}.future{background:#edf1f5;color:#46596c}.footnote{color:var(--muted);font-size:12px;margin-top:15px}.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:22px 0 17px}.step{padding:15px;border:1px solid var(--line);border-radius:10px;position:relative;background:#f8fafc}.step:not(:last-child):after{content:"→";position:absolute;right:-17px;top:43%;color:#7690a8;font-weight:700}.step b{display:block;font-size:15px;margin-bottom:5px}.step p{font-size:13px;color:var(--muted);line-height:1.55}.example{border-left:4px solid var(--teal);background:var(--teal-bg);padding:12px 15px;margin:12px 0 22px;font-size:14px}.threecols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}.tile{padding:15px;border:1px solid var(--line);border-radius:10px}.tile p{font-size:13px;margin-top:6px;color:var(--muted)}.assessment{margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}.assessment ul{margin:8px 0 0;padding-left:20px}.assessment li{margin:5px 0;font-size:14px}.bottom{font-size:12px;color:var(--muted);text-align:center;margin-top:18px}.bandhead small{text-align:right}
+@media(max-width:820px){.shell{padding:14px 12px}.panel{padding:24px 20px}.hero{grid-template-columns:1fr;gap:8px}.tag{justify-self:start}.nodes.four{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.step:after{display:none}.threecols{grid-template-columns:1fr}.topbar{align-items:flex-start;flex-direction:column;gap:5px}.bandhead{flex-wrap:wrap}.bandhead small{text-align:left}}
+@media(max-width:480px){.nodes.three{grid-template-columns:1fr}.matrix{font-size:12px}.matrix th,.matrix td{padding:8px 5px}.state{font-size:10px;padding:3px 4px}.matrix th:nth-child(1){width:32%}.matrix th:nth-child(2){width:44%}.matrix th:nth-child(3){width:24%}.flow{grid-template-columns:1fr}.split .nodes{grid-template-columns:1fr}.band{padding:12px}.node{padding:9px}.panel{padding:20px 13px}h2 small{display:block;margin-left:0}.arrow{height:34px}.arrow span{font-size:10px}}
+@page{size:A4 landscape;margin:9mm}
+@media print{body{background:white;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.shell{max-width:none;padding:0}.topbar,.bottom{display:none}.panel{box-shadow:none;border:0;border-radius:0;padding:6mm 8mm;margin:0;break-after:page}.panel:last-of-type{break-after:auto}.hero{margin-bottom:10px}h1{font-size:32px}h2{font-size:23px}.lede{margin-top:6px}.diagram{max-width:none}.band{padding:8px 12px}.node{padding:6px 9px}.node p{font-size:10px}.node b{font-size:12px}.arrow{height:22px}.arrow::before{height:18px}.return{padding:6px}.matrix td{padding:7px 10px}.matrix th{padding:6px 10px}.footnote{margin-top:9px}.sub{margin-bottom:12px}.flow{margin-top:15px}.step{padding:12px}.assessment{margin-top:14px;padding-top:12px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<div class="topbar"><strong>個人技術検証 (Independent Technical Exploration)</strong><nav aria-label="ページ内ナビゲーション"><a href="#architecture">構成</a><a href="#modules">機能</a><a href="#scenario">利用例</a></nav></div>
+<section class="panel" id="architecture">
+<header class="hero"><div><div class="kicker">目標アーキテクチャ (Target Architecture)</div><h1>ローカルAI制御基盤<span>Local AI Control Plane</span></h1><p class="lede">AIモデルに依存せず、利用者が自身のデータとAIの利用方法を管理できる共通基盤を目指す。個人の環境から始め、業務や開発などの異なる用途にも応用できる構成を検討する。</p></div><div class="tag">構想・段階的検証 (Concept &amp; PoC)</div></header>
+<div class="diagram" aria-label="目標アーキテクチャの構成図">
+<div class="band"><div class="bandhead"><strong>利用・アプリケーション層 <span class="en">Application Layer</span></strong><small>目的と入力を受け付ける</small></div><div class="nodes three">
+<div class="node"><b>個人アシスタント</b><span class="en">Personal Assistant</span></div><div class="node"><b>業務支援</b><span class="en">Business Assistant</span></div><div class="node"><b>開発支援</b><span class="en">Developer Assistant</span></div></div></div>
+<div class="arrow"><span>↓ 利用要求・処理目的 (Request)</span></div>
+<div class="band control"><div class="bandhead"><strong>制御層 <span class="en">Control Plane</span></strong><small>何を、どこで、どの条件で実行するかを決める</small></div><div class="nodes four">
+<div class="node"><b>コンテキスト管理</b><span class="en">Context Management</span><p>必要な情報だけを選別する。</p></div>
+<div class="node"><b>ポリシー管理</b><span class="en">Policy Management</span><p>データの利用範囲を決める。</p></div>
+<div class="node"><b>モデル選択</b><span class="en">Model Routing</span><p>処理目的に合うAIを選ぶ。</p></div>
+<div class="node"><b>実行制御</b><span class="en">Agent Orchestration</span><p>処理手順と承認を管理する。</p></div></div></div>
+<div class="arrow"><span>↓ 実行指示 (Execution Plan) ・ ↕ 情報取得 (Context Retrieval)</span></div>
+<div class="split">
+<div class="band execution"><div class="bandhead"><strong>実行層 <span class="en">Execution Plane</span></strong><small>処理を実行する</small></div><div class="nodes">
+<div class="node"><b>ローカルAI</b><span class="en">Local LLM / Ollama</span></div><div class="node"><b>クラウドAI</b><span class="en">Cloud LLM APIs</span></div><div class="node"><b>文書・情報処理</b><span class="en">Extract / Filter / OCR</span></div><div class="node"><b>外部ツール連携</b><span class="en">MCP / API Adapters</span></div></div></div>
+<div class="band data"><div class="bandhead"><strong>データ層 <span class="en">Data Plane</span></strong><small>根拠となる知識を提供する</small></div><div class="nodes">
+<div class="node"><b>文書・原本</b><span class="en">Documents / Source Files</span></div><div class="node"><b>検索・知識基盤</b><span class="en">Local RAG / Vector Store</span></div><div class="node"><b>個人の記憶</b><span class="en">Personal Memory</span></div><div class="node"><b>利用・監査記録</b><span class="en">Usage / Audit Log</span></div></div></div>
+</div>
+<div class="return"><strong>↑ 結果と実行状況 (Response &amp; Feedback)</strong>　処理結果を利用者へ返す。実行時間と利用量を次の改善に活用する。</div>
+</div>
+<p class="footnote">※ 図は将来の目標構成であり、全機能が実装済みであることを示すものではない。原本は保持し、AIへの提供情報だけを必要に応じて最適化する。</p>
+</section>
+<section class="panel" id="modules">
+<h2>主要機能と実装範囲 <small>Modules &amp; Implementation Scope</small></h2>
+<p class="sub">既存のローカルRAGを活かし、まずAIに渡す情報の品質と処理効率を改善する。</p>
+<table class="matrix" aria-label="各モジュールの機能と開発状況"><thead><tr><th>機能 (Module)</th><th>役割 (Responsibility)</th><th>状況 (Status)</th></tr></thead><tbody>
+<tr><td>要求受付・接続<span class="en">API Gateway / MCP</span></td><td>アプリからの要求を受け付け、文書検索やAI処理につなぐ。<span class="en">FastAPI / MCP Server</span></td><td><span class="state base">既存コードあり</span></td></tr>
+<tr><td>文書処理<span class="en">Document Processing</span></td><td>PDFから文章を抽出する。画像の文字認識も追加し、必要な情報を扱えるようにする。<span class="en">PDF Processor / OCR</span></td><td><span class="state base">PDF：既存</span> <span class="state next">OCR：検討</span></td></tr>
+<tr><td>コンテキスト管理<span class="en">Context Management</span></td><td>重複や不要な情報を除く。必要な条件が失われていないかを確認してから提供する。</td><td><span class="state next">次期PoC</span></td></tr>
+<tr><td>知識検索・記憶<span class="en">Knowledge &amp; Memory</span></td><td>保存した文書から関連情報を検索する。将来は利用者の同意に基づく長期記憶に拡張する。<span class="en">RAG / Vector Store</span></td><td><span class="state base">検索：既存</span> <span class="state future">記憶：構想</span></td></tr>
+<tr><td>モデル利用・選択<span class="en">Model Routing</span></td><td>ローカルで処理可能な作業と外部AIが必要な作業を分ける。既存のOllama接続を活用する。</td><td><span class="state base">接続：既存</span> <span class="state future">選択：構想</span></td></tr>
+<tr><td>利用方針・実行管理<span class="en">Policy &amp; Orchestration</span></td><td>外部送信の可否を判断し、重要な操作は利用者の承認後に進める。</td><td><span class="state future">将来構想</span></td></tr>
+<tr><td>利用状況の可視化<span class="en">Observability</span></td><td>既存の利用履歴を活用する。処理時間と圧縮前後の情報量を比較できるよう拡張する。<span class="en">Usage Logger / SQLite</span></td><td><span class="state base">記録：既存</span> <span class="state next">計測：検討</span></td></tr>
+</tbody></table>
+<p class="footnote">既存コードの確認範囲：gateway/main.py、gateway/usage_logger.py、mcp_server/server.py、mcp_server/rag_system.py、mcp_server/vector_store.py、mcp_server/tools/pdf_processor.py、mcp_server/tools/local_llm.py。静的なソース確認に基づく。実行結果・性能は未検証。</p>
+</section>
+<section class="panel" id="scenario">
+<h2>利用イメージと検証方針 <small>Use Case &amp; Validation</small></h2>
+<p class="sub">最初のユースケース：業務文書をAIで分析するとき、情報の渡し方を最適化する。</p>
+<div class="flow" aria-label="文書分析の処理例">
+<div class="step"><b>入力の受付</b><span class="en">Intake</span><p>メールやPDFを受け取り、分析の目的を明確にする。</p></div>
+<div class="step"><b>必要情報の選別</b><span class="en">Context Selection</span><p>署名や重複文を除く。金額と条件などの重要情報は保持する。</p></div>
+<div class="step"><b>処理先の判断</b><span class="en">Execution Decision</span><p>ローカル処理を優先し、必要に応じて許可された外部AIへ連携する。</p></div>
+<div class="step"><b>結果の確認</b><span class="en">Validation</span><p>回答に必要な情報が残っているかを確認する。利用量を記録する。</p></div></div>
+<div class="example"><strong>設計上の考え方：</strong> AIの回答を生成する前に、入力情報を管理する。この仕組みを共通化すれば、別のアプリケーションでも同じ処理を利用できる。</div>
+<h3>段階的な検証 (Development Roadmap)</h3>
+<div class="threecols">
+<div class="tile"><span class="state base">既存基盤 (Foundation)</span><h3 style="margin-top:9px">知識を提供する</h3><p>PDF処理とローカルRAGの構成を利用する。</p></div>
+<div class="tile"><span class="state next">次期PoC (Context)</span><h3 style="margin-top:9px">情報を最適化する</h3><p>入力削減の効果を測り、重要な情報が保たれるかを検証する。</p></div>
+<div class="tile"><span class="state future">将来構想 (Control)</span><h3 style="margin-top:9px">AI利用を制御する</h3><p>利用方針に従ってモデルやエージェントを選択する。</p></div>
+</div>
+<div class="assessment"><h3>評価の観点 (Evaluation Criteria)</h3><ul><li><strong>品質 (Quality)：</strong> 圧縮前後の回答と重要情報の保持を比較する。</li><li><strong>効率 (Efficiency)：</strong> 同じ評価対象で入力トークン数と処理時間を比較する。</li><li><strong>情報保護 (Privacy)：</strong> 外部へ送る必要のないデータが送信されない設計を検証する。</li></ul><p class="footnote">評価値は今後のPoCで計測する。現時点では性能改善やコスト削減の実績を示すものではない。</p></div>
+</section>
+<footer class="bottom">Local AI Control Plane — 個人の技術検証 / Independent architecture exploration</footer>
+</main>
+</body>
+</html>
